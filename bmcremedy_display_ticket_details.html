@@ -1,4 +1,6 @@
-<!-- File: bmcremedy_display_ticket_details.html
+{% extends "widgets/widget_template.html" %}
+{% comment %}
+ File: bmcremedy_display_ticket_details.html
 
   Copyright (c) 2017-2026 Splunk Inc.
 
@@ -12,8 +14,7 @@
   the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
   either express or implied. See the License for the specific language governing permissions
   and limitations under the License.
--->
-{% extends 'widgets/widget_template.html' %}
+{% endcomment %}
 {% load custom_template %}
 {% block title_color %}{{ title_color|default:'white' }}{% endblock %}
 {% block title_text_color %}{{ title_text_color|default:'rgb(101, 71, 150) ' }}{% endblock %}
@@ -98,87 +99,87 @@
       {% else %}
         <h4 class="wf-h4-style">
           Incident ID: <a href="javascript:;"
-    onclick="context_menu(this, [{'contains': ['bmcremedy incident id'], 'value': '{{ result.param.id|escapejs }}' }], 0, {{ container.id }}, null, false);">
+                          onclick="context_menu(this, [{'contains': ['bmcremedy incident id'], 'value': '{{ result.param.id|escapejs }}' }], 0, {{ container.id }}, null, false);">
           {{ result.param.id }}
           &nbsp;
           <span class="fa fa-caret-down" style="font-size: smaller;"></span>
-        </a>
-      </h4>
-      <br>
-      <h5 class="wf-h5-style">Incident Details</h5>
-      <table class="wf-table-horizontal datatable">
-        <thead>
-          <tr>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>Summary</th>
-            <th>Status</th>
-            <th>Priority</th>
-            <th>Assignee Group</th>
-            <th>Assignee</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for current_entry in result.data.incident_details %}
-            <tr>
-              <td>
-                <a href="javascript:;"
-                   onclick="context_menu(this, [{'contains': ['bmcremedy first name'], 'value': '{{ current_entry.values|by_key:'First Name'|escapejs }}' }], 0, {{ container.id }}, null, false);">
-                  {{ current_entry.values|by_key:'First Name' }}
-                  &nbsp;&nbsp;
-                  <span class="fa fa-caret-down" style="font-size: smaller;"></span>
-                </a>
-              </td>
-              <td>
-                <a href="javascript:;"
-                   onclick="context_menu(this, [{'contains': ['bmcremedy last name'], 'value': '{{ current_entry.values|by_key:'Last Name'|escapejs }}' }], 0, {{ container.id }}, null, false);">
-                  {{ current_entry.values|by_key:'Last Name' }}
-                  &nbsp;&nbsp;
-                  <span class="fa fa-caret-down" style="font-size: smaller;"></span>
-                </a>
-              </td>
-              <td>{{ current_entry.values.Description }}</td>
-              <td>{{ current_entry.values.Status }}</td>
-              <td>{{ current_entry.values.Priority }}</td>
-              <td>{{ current_entry.values|by_key:"Assigned Group" }}</td>
-              <td>{{ current_entry.values.Assignee }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      <br>
-      <h5 class="wf-h5-style">Work Detail</h5>
-      {% if not result.data.work_details %}
-        <h5 class="wf-h5-style">No comments added</h5>
-      {% else %}
+          </a>
+        </h4>
+        <br>
+        <h5 class="wf-h5-style">Incident Details</h5>
         <table class="wf-table-horizontal datatable">
           <thead>
             <tr>
-              <th>Type</th>
-              <th>Notes</th>
-              <th>Files</th>
-              <th>Submit Date</th>
-              <th>Submitter</th>
+              <th>First Name</th>
+              <th>Last Name</th>
+              <th>Summary</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Assignee Group</th>
+              <th>Assignee</th>
             </tr>
           </thead>
           <tbody>
-            {% for current_entry in result.data.work_details %}
+            {% for current_entry in result.data.incident_details %}
               <tr>
-                <td>{{ current_entry.values|by_key:'Work Log Type' }}</td>
-                <td>{{ current_entry.values|by_key:'Detailed Description' }}</td>
-                <td>{{ current_entry.values|by_key:'Number of Attachments' }}</td>
-                <td>{{ current_entry.values|by_key:'Submit Date' }}</td>
-                <td>{{ current_entry.values.Submitter }}</td>
+                <td>
+                  <a href="javascript:;"
+                     onclick="context_menu(this, [{'contains': ['bmcremedy first name'], 'value': '{{ current_entry.values|by_key:'First Name'|escapejs }}' }], 0, {{ container.id }}, null, false);">
+                    {{ current_entry.values|by_key:'First Name' }}
+                    &nbsp;&nbsp;
+                    <span class="fa fa-caret-down" style="font-size: smaller;"></span>
+                  </a>
+                </td>
+                <td>
+                  <a href="javascript:;"
+                     onclick="context_menu(this, [{'contains': ['bmcremedy last name'], 'value': '{{ current_entry.values|by_key:'Last Name'|escapejs }}' }], 0, {{ container.id }}, null, false);">
+                    {{ current_entry.values|by_key:'Last Name' }}
+                    &nbsp;&nbsp;
+                    <span class="fa fa-caret-down" style="font-size: smaller;"></span>
+                  </a>
+                </td>
+                <td>{{ current_entry.values.Description }}</td>
+                <td>{{ current_entry.values.Status }}</td>
+                <td>{{ current_entry.values.Priority }}</td>
+                <td>{{ current_entry.values|by_key:"Assigned Group" }}</td>
+                <td>{{ current_entry.values.Assignee }}</td>
               </tr>
             {% endfor %}
           </tbody>
         </table>
+        <br>
+        <h5 class="wf-h5-style">Work Detail</h5>
+        {% if not result.data.work_details %}
+          <h5 class="wf-h5-style">No comments added</h5>
+        {% else %}
+          <table class="wf-table-horizontal datatable">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Notes</th>
+                <th>Files</th>
+                <th>Submit Date</th>
+                <th>Submitter</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for current_entry in result.data.work_details %}
+                <tr>
+                  <td>{{ current_entry.values|by_key:'Work Log Type' }}</td>
+                  <td>{{ current_entry.values|by_key:'Detailed Description' }}</td>
+                  <td>{{ current_entry.values|by_key:'Number of Attachments' }}</td>
+                  <td>{{ current_entry.values|by_key:'Submit Date' }}</td>
+                  <td>{{ current_entry.values.Submitter }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+        <br>
       {% endif %}
-      <br>
-    {% endif %}
-  {% endfor %}
-</div>
-<script>
+    {% endfor %}
+  </div>
+  <script>
     $.extend(true, $.fn.dataTable.defaults, {
         "searching": false,
         "bLengthChange": false,
@@ -196,6 +197,6 @@
     });
     $.fn.DataTable.ext.pager.numbers_length = 5;
     $('.datatable').DataTable();
-</script>
+  </script>
 {% endblock %}
 <!-- Main Start Block -->

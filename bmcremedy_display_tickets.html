@@ -1,4 +1,6 @@
-<!-- File: bmcremedy_display_tickets.html
+{% extends "widgets/widget_template.html" %}
+{% comment %}
+ File: bmcremedy_display_tickets.html
 
   Copyright (c) 2017-2026 Splunk Inc.
 
@@ -12,8 +14,7 @@
   the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
   either express or implied. See the License for the specific language governing permissions
   and limitations under the License.
--->
-{% extends 'widgets/widget_template.html' %}
+{% endcomment %}
 {% load custom_template %}
 {% block title_color %}{{ title_color|default:'white' }}{% endblock %}
 {% block title_text_color %}{{ title_text_color|default:'rgb(101, 71, 150) ' }}{% endblock %}
