@@ -32,7 +32,10 @@ def _get_ctx_result(result, provides):
     if provides == "create ticket":
         ctx_result["data"] = data
     elif provides == "get ticket":
-        ctx_result["data"] = {"work_details": data[0]["work_details"]["entries"], "incident_details": data[0]["entries"]}
+        ctx_result["data"] = {
+            "work_details": data[0]["work_details"]["entries"],
+            "incident_details": data[0]["entries"],
+        }
     else:
         ctx_result["data"] = data
     ctx_result["action"] = provides

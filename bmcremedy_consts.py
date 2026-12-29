@@ -38,7 +38,9 @@ BMCREMEDY_EXCEPTION_OCCURRED = "Exception occurred"
 BMCREMEDY_TOKEN_ENDPOINT = "/api/jwt/login"
 BMCREMEDY_ERROR_SERVER_CONNECTIVITY = "Connection failed"
 BMCREMEDY_ERROR_FROM_SERVER = "API failed. Status code: {status}. Details: {detail}"
-BMCREMEDY_ERROR_JSON_PARSE = "Unable to parse the fields parameter into a dictionary.\nResponse text - {raw_text}"
+BMCREMEDY_ERROR_JSON_PARSE = (
+    "Unable to parse the fields parameter into a dictionary.\nResponse text - {raw_text}"
+)
 BMCREMEDY_REST_RESP_OTHER_ERROR_MESSAGE = "Unknown error occurred"
 BMCREMEDY_LIST_TICKETS = (
     "/api/arsys/v1/entry/HPD:IncidentInterface?fields=values(Incident Number,First Name,"
@@ -86,8 +88,12 @@ BMCREMEDY_ERROR_FETCHING_URL = "Error while fetching url: {error}"
 BMCREMEDY_JSON_LOADS_ERROR = "Error while converting string to dictionary: {}"
 BMCREMEDY_REST_CALL_ERROR = "Exception while making request: {error}"
 BMCREMEDY_JSON_STATUS = "status"
-BMCREMEDY_BLANK_PARAM_ERROR_SUBSTRING = "records have been found for the Incident contact information you have provided"
-BMCREMEDY_CUSTOM_ERROR_MESSAGE = "\nThis can happen if required parameters are not specified in the action.\n"
+BMCREMEDY_BLANK_PARAM_ERROR_SUBSTRING = (
+    "records have been found for the Incident contact information you have provided"
+)
+BMCREMEDY_CUSTOM_ERROR_MESSAGE = (
+    "\nThis can happen if required parameters are not specified in the action.\n"
+)
 BMCREMEDY_ADD_COMMENT_MESSAGE = "Comment added successfully"
 BMCREMEDY_SET_STATUS_MESSAGE = "Set status successful"
 BMCREMEDY_UPDATE_SUCCESSFUL_MESSAGE = "Incident updated successfully"
@@ -98,13 +104,19 @@ BMCREMEDY_DECRYPTION_ERROR = "Error occurred while decrypting the state file"
 
 # Constants relating to 'get_error_message_from_exception'
 BMCREMEDY_ERROR_CODE_MESSAGE = "Error code unavailable"
-BMCREMEDY_ERROR_UNAVAILABLE_MESSAGE = "Error message unavailable. Please check the asset configuration and|or action parameters."
+BMCREMEDY_ERROR_UNAVAILABLE_MESSAGE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters."
+)
 BMCREMEDY_PARSE_ERROR_MESSAGE = "Unable to parse the error message. Please check the asset configuration and|or action parameters."
 
 # Constants relating to 'validate_integer'
 BMCREMEDY_VALID_INT_MESSAGE = "Please provide a valid integer value in the '{param}' parameter"
-BMCREMEDY_NON_NEG_NON_ZERO_INT_MESSAGE = "Please provide a valid non-zero positive integer value in '{param}' parameter"
-BMCREMEDY_NON_NEG_INT_MESSAGE = "Please provide a valid non-negative integer value in the '{param}' parameter"
+BMCREMEDY_NON_NEG_NON_ZERO_INT_MESSAGE = (
+    "Please provide a valid non-zero positive integer value in '{param}' parameter"
+)
+BMCREMEDY_NON_NEG_INT_MESSAGE = (
+    "Please provide a valid non-negative integer value in the '{param}' parameter"
+)
 
 BMCREMEDY_STATE_FILE_CORRUPT_ERROR = (
     "Error occurred while loading the state file due to its unexpected format. "
@@ -129,10 +141,19 @@ ERROR_RESPONSE_DICT = {
 }
 
 # List containing http codes to be considered as success
-SUCCESS_RESPONSE_CODES = [BMCREMEDY_REST_RESP_TOKEN_SUCCESS, BMCREMEDY_REST_RESP_CREATE_SUCCESS, BMCREMEDY_REST_RESP_NO_CONTENT]
+SUCCESS_RESPONSE_CODES = [
+    BMCREMEDY_REST_RESP_TOKEN_SUCCESS,
+    BMCREMEDY_REST_RESP_CREATE_SUCCESS,
+    BMCREMEDY_REST_RESP_NO_CONTENT,
+]
 
 # List of parameters that will be considered for adding attachment to an incident
-ADD_ATTACHMENT_PARAMS_LIST = ["Work Log Type", "View Access", "Secure Work Log", "Detailed Description"]
+ADD_ATTACHMENT_PARAMS_LIST = [
+    "Work Log Type",
+    "View Access",
+    "Secure Work Log",
+    "Detailed Description",
+]
 
 # Timeout
 BMCREMEDY_DEFAULT_TIMEOUT = 30

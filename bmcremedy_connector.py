@@ -35,7 +35,11 @@ class RetVal3(tuple):
 
 def _redact_sensitive_fields(value):
     if isinstance(value, dict):
-        return {key: _redact_sensitive_fields(item) for key, item in value.items() if str(key).casefold() != "apppassword"}
+        return {
+            key: _redact_sensitive_fields(item)
+            for key, item in value.items()
+            if str(key).casefold() != "apppassword"
+        }
     if isinstance(value, list):
         return [_redact_sensitive_fields(item) for item in value]
     return value
@@ -149,7 +153,9 @@ class BmcremedyConnector(BaseConnector):
 
     def _check_login_status(self, action_result, response):
         if not hasattr(response, "headers"):
-            return action_result.set_status(phantom.APP_ERROR, "Response missing headers, cannot determine success")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Response missing headers, cannot determine success"
+            )
 
         x_ar_messages = response.headers.get("x-ar-messages")
         if not x_ar_messages:
@@ -166,7 +172,9 @@ class BmcremedyConnector(BaseConnector):
             if not message_text:
                 continue
             if "login failed" in message_text.lower():
-                return action_result.set_status(phantom.APP_ERROR, "Login failed, please check your credentials")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Login failed, please check your credentials"
+                )
 
         return phantom.APP_SUCCESS
 
@@ -212,16 +220,25 @@ class BmcremedyConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_VALID_INT_MESSAGE.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.BMCREMEDY_VALID_INT_MESSAGE.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except:
-                return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_VALID_INT_MESSAGE.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.BMCREMEDY_VALID_INT_MESSAGE.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_NON_NEG_INT_MESSAGE.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.BMCREMEDY_NON_NEG_INT_MESSAGE.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_NON_NEG_NON_ZERO_INT_MESSAGE.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    consts.BMCREMEDY_NON_NEG_NON_ZERO_INT_MESSAGE.format(param=key),
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -271,7 +288,9 @@ class BmcremedyConnector(BaseConnector):
 
         if not response_dict:
             self.debug_print(consts.BMCREMEDY_TOKEN_GENERATION_ERROR_MESSAGE)
-            return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_TOKEN_GENERATION_ERROR_MESSAGE)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.BMCREMEDY_TOKEN_GENERATION_ERROR_MESSAGE
+            )
 
         # check the header for any message that denote a failure
         ret_val = self._check_login_status(action_result, response)
@@ -301,12 +320,25 @@ class BmcremedyConnector(BaseConnector):
         attachment_list = [value.strip() for value in attachment_list.split(",") if value.strip()]
         if not attachment_list:
             self.debug_print(consts.BMCREMEDY_ERROR_INVALID_FIELDS.format(field="vault_id"))
-            return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_ERROR_INVALID_FIELDS.format(field="vault_id")), None, None
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    consts.BMCREMEDY_ERROR_INVALID_FIELDS.format(field="vault_id"),
+                ),
+                None,
+                None,
+            )
 
         # At most, three attachments should be provided
         if len(attachment_list) > 3:
             self.debug_print(consts.BMCREMEDY_ATTACHMENT_LIMIT_EXCEED)
-            return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_ATTACHMENT_LIMIT_EXCEED), None, None
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.BMCREMEDY_ATTACHMENT_LIMIT_EXCEED
+                ),
+                None,
+                None,
+            )
 
         try:
             # Searching for file with vault id in current container
@@ -325,7 +357,13 @@ class BmcremedyConnector(BaseConnector):
                         break
                 if not file_found:
                     self.debug_print(f"{consts.BMCREMEDY_UNKNOWN_VAULT_ID}: {vault_id}")
-                    return action_result.set_status(phantom.APP_ERROR, f"{consts.BMCREMEDY_UNKNOWN_VAULT_ID}: {vault_id}"), None, None
+                    return (
+                        action_result.set_status(
+                            phantom.APP_ERROR, f"{consts.BMCREMEDY_UNKNOWN_VAULT_ID}: {vault_id}"
+                        ),
+                        None,
+                        None,
+                    )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(phantom.APP_ERROR, error_message), None, None
@@ -359,7 +397,11 @@ class BmcremedyConnector(BaseConnector):
 
         # Create incident using given input parameters
         response_status, response_data = self._make_rest_call_abstract(
-            consts.BMCREMEDY_COMMENT_ENDPOINT, action_result, data=data_params, method="post", files=files
+            consts.BMCREMEDY_COMMENT_ENDPOINT,
+            action_result,
+            data=data_params,
+            method="post",
+            files=files,
         )
         if phantom.is_fail(response_status):
             return action_result.get_status(), None
@@ -375,7 +417,9 @@ class BmcremedyConnector(BaseConnector):
 
         params = {"q": f"'Incident Number'=\"{incident_number}\""}
 
-        response_status, response_data = self._make_rest_call_abstract(consts.BMCREMEDY_GET_TICKET, action_result, params=params, method="get")
+        response_status, response_data = self._make_rest_call_abstract(
+            consts.BMCREMEDY_GET_TICKET, action_result, params=params, method="get"
+        )
 
         if phantom.is_fail(response_status):
             return phantom.APP_ERROR, None
@@ -396,7 +440,16 @@ class BmcremedyConnector(BaseConnector):
 
         return phantom.APP_SUCCESS, url
 
-    def _make_rest_call_abstract(self, endpoint, action_result, data=None, params=None, method="post", accept_headers=None, files=None):
+    def _make_rest_call_abstract(
+        self,
+        endpoint,
+        action_result,
+        data=None,
+        params=None,
+        method="post",
+        accept_headers=None,
+        files=None,
+    ):
         """This method generates a new token if it is not available or if the existing token has expired
         and makes the call using _make_rest_call method.
 
@@ -424,7 +477,10 @@ class BmcremedyConnector(BaseConnector):
         if files:
             headers = {"Authorization": "AR-JWT {}".format(self._state.get("token"))}
         else:
-            headers = {"Content-Type": "application/json", "Authorization": "AR-JWT {}".format(self._state.get("token"))}
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": "AR-JWT {}".format(self._state.get("token")),
+            }
 
         # Updating headers if Content-Type is 'multipart/formdata'
         if accept_headers:
@@ -432,11 +488,19 @@ class BmcremedyConnector(BaseConnector):
 
         # Make call
         rest_ret_code, response_data, response = self._make_rest_call(
-            endpoint, intermediate_action_result, headers=headers, params=params, data=data, method=method, files=files
+            endpoint,
+            intermediate_action_result,
+            headers=headers,
+            params=params,
+            data=data,
+            method=method,
+            files=files,
         )
 
         # If token is invalid in case of API call, generate new token and retry
-        if str(consts.BMCREMEDY_REST_RESP_UNAUTHORIZED) in str(intermediate_action_result.get_message()):
+        if str(consts.BMCREMEDY_REST_RESP_UNAUTHORIZED) in str(
+            intermediate_action_result.get_message()
+        ):
             ret_code = self._generate_api_token(action_result)
             if phantom.is_fail(ret_code):
                 return action_result.get_status(), response_data
@@ -445,7 +509,12 @@ class BmcremedyConnector(BaseConnector):
             headers["Authorization"] = "AR-JWT {}".format(self._state.get("token"))
             # Retry the REST call with new token generated
             rest_ret_code, response_data, response = self._make_rest_call(
-                endpoint, intermediate_action_result, headers=headers, params=params, data=data, method=method
+                endpoint,
+                intermediate_action_result,
+                headers=headers,
+                params=params,
+                data=data,
+                method=method,
             )
 
         # Assigning intermediate action_result to action_result, since no further invocation required
@@ -455,7 +524,16 @@ class BmcremedyConnector(BaseConnector):
 
         return phantom.APP_SUCCESS, response_data
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="post", files=None):
+    def _make_rest_call(
+        self,
+        endpoint,
+        action_result,
+        headers=None,
+        params=None,
+        data=None,
+        method="post",
+        files=None,
+    ):
         """Function that makes the REST call to the device. It's a generic function that can be called from various
         action handlers.
 
@@ -482,7 +560,9 @@ class BmcremedyConnector(BaseConnector):
             error_message = f"{consts.BMCREMEDY_EXCEPTION_OCCURRED}. {self._get_error_message_from_exception(e)}"
             self.error_print(error_message)
             # Set the action_result status to error, the handler function will most probably return as is
-            return RetVal3(action_result.set_status(phantom.APP_ERROR, error_message), response_data, response)
+            return RetVal3(
+                action_result.set_status(phantom.APP_ERROR, error_message), response_data, response
+            )
 
         try:
             if files:
@@ -508,18 +588,32 @@ class BmcremedyConnector(BaseConnector):
         except requests.exceptions.ProxyError as e:
             error = self._get_error_message_from_exception(e)
             action_result_error_message = f"Proxy connection failed:  {error}"
-            return RetVal3(action_result.set_status(phantom.APP_ERROR, action_result_error_message), response_data, response)
+            return RetVal3(
+                action_result.set_status(phantom.APP_ERROR, action_result_error_message),
+                response_data,
+                response,
+            )
 
         except requests.exceptions.ConnectionError as e:
             self._get_error_message_from_exception(e)
-            error_msg = "Error connecting to server. Connection refused from server for {}".format(f"{self._base_url}{endpoint}")
-            return RetVal3(action_result.set_status(phantom.APP_ERROR, error_msg), response_data, response)
+            error_msg = "Error connecting to server. Connection refused from server for {}".format(
+                f"{self._base_url}{endpoint}"
+            )
+            return RetVal3(
+                action_result.set_status(phantom.APP_ERROR, error_msg), response_data, response
+            )
         except Exception as error:
             error_message = self._get_error_message_from_exception(error)
             self.error_print(consts.BMCREMEDY_REST_CALL_ERROR.format(error=error_message))
             # Set the action_result status to error, the handler function will most probably return as is
-            action_result_error_message = f"{consts.BMCREMEDY_ERROR_SERVER_CONNECTIVITY}. {error_message}"
-            return RetVal3(action_result.set_status(phantom.APP_ERROR, action_result_error_message), response_data, response)
+            action_result_error_message = (
+                f"{consts.BMCREMEDY_ERROR_SERVER_CONNECTIVITY}. {error_message}"
+            )
+            return RetVal3(
+                action_result.set_status(phantom.APP_ERROR, action_result_error_message),
+                response_data,
+                response,
+            )
 
         content_length = response.headers.get("content-length")
         if content_length:
@@ -527,7 +621,9 @@ class BmcremedyConnector(BaseConnector):
                 if int(content_length) > consts.BMCREMEDY_MAX_RESPONSE_BYTES:
                     response.close()
                     return RetVal3(
-                        action_result.set_status(phantom.APP_ERROR, "Response body exceeded the 5 MiB connector limit"),
+                        action_result.set_status(
+                            phantom.APP_ERROR, "Response body exceeded the 5 MiB connector limit"
+                        ),
                         response_data,
                         response,
                     )
@@ -540,7 +636,9 @@ class BmcremedyConnector(BaseConnector):
             if len(response_body) > consts.BMCREMEDY_MAX_RESPONSE_BYTES:
                 response.close()
                 return RetVal3(
-                    action_result.set_status(phantom.APP_ERROR, "Response body exceeded the 5 MiB connector limit"),
+                    action_result.set_status(
+                        phantom.APP_ERROR, "Response body exceeded the 5 MiB connector limit"
+                    ),
                     response_data,
                     response,
                 )
@@ -553,11 +651,18 @@ class BmcremedyConnector(BaseConnector):
         # the error and adds it to the action_result.
         if "html" in response.headers.get("content-type", ""):
             response_message = self._parse_html_response(response)
-            return RetVal3(action_result.set_status(phantom.APP_ERROR, response_message), response_data, response)
+            return RetVal3(
+                action_result.set_status(phantom.APP_ERROR, response_message),
+                response_data,
+                response,
+            )
 
         if response.status_code in consts.ERROR_RESPONSE_DICT:
             self.debug_print(
-                consts.BMCREMEDY_ERROR_FROM_SERVER.format(status=response.status_code, detail=consts.ERROR_RESPONSE_DICT[response.status_code])
+                consts.BMCREMEDY_ERROR_FROM_SERVER.format(
+                    status=response.status_code,
+                    detail=consts.ERROR_RESPONSE_DICT[response.status_code],
+                )
             )
 
             response_data = {"content": response.content, "headers": response.headers}
@@ -567,7 +672,9 @@ class BmcremedyConnector(BaseConnector):
             if response_data and response_data.get("content"):
                 try:
                     content_dict = json.loads(response_data.get("content"))[0]
-                    if consts.BMCREMEDY_BLANK_PARAM_ERROR_SUBSTRING in content_dict.get("messageAppendedText"):
+                    if consts.BMCREMEDY_BLANK_PARAM_ERROR_SUBSTRING in content_dict.get(
+                        "messageAppendedText"
+                    ):
                         custom_error_message = consts.BMCREMEDY_CUSTOM_ERROR_MESSAGE
 
                     message_text = content_dict.get("messageText")
@@ -576,12 +683,18 @@ class BmcremedyConnector(BaseConnector):
                         message_appended_text = f"{custom_error_message}{message_appended_text}"
                     response_message = f"Message Text: {message_text}. Message Appended Text: {message_appended_text}"
                 except:
-                    response_message = consts.BMCREMEDY_ERROR_JSON_PARSE.format(raw_text=response.text)
+                    response_message = consts.BMCREMEDY_ERROR_JSON_PARSE.format(
+                        raw_text=response.text
+                    )
                     self.debug_print(response_message)
 
             # Set the action_result status to error, the handler function will most probably return as is
             action_result_error_msg = f"{consts.BMCREMEDY_ERROR_FROM_SERVER.format(status=response.status_code, detail=consts.ERROR_RESPONSE_DICT[response.status_code])}. {response_message}"
-            return RetVal3(action_result.set_status(phantom.APP_ERROR, action_result_error_msg), response_data, response)
+            return RetVal3(
+                action_result.set_status(phantom.APP_ERROR, action_result_error_msg),
+                response_data,
+                response,
+            )
 
         # Try parsing response, even in the case of an HTTP error the data might contain a json of details 'message'
         try:
@@ -595,18 +708,24 @@ class BmcremedyConnector(BaseConnector):
             msg_string = consts.BMCREMEDY_ERROR_JSON_PARSE.format(raw_text=response.text)
             self.debug_print(msg_string)
             # Set the action_result status to error, the handler function will most probably return as is
-            return RetVal3(action_result.set_status(phantom.APP_ERROR, msg_string), response_data, response)
+            return RetVal3(
+                action_result.set_status(phantom.APP_ERROR, msg_string), response_data, response
+            )
 
         if response.status_code in consts.SUCCESS_RESPONSE_CODES:
             return RetVal3(action_result.set_status(phantom.APP_SUCCESS), response_data, response)
 
         # See if an error message is present
         message = response_data.get("message", consts.BMCREMEDY_REST_RESP_OTHER_ERROR_MESSAGE)
-        error_message = consts.BMCREMEDY_ERROR_FROM_SERVER.format(status=response.status_code, detail=message)
+        error_message = consts.BMCREMEDY_ERROR_FROM_SERVER.format(
+            status=response.status_code, detail=message
+        )
         self.debug_print(error_message)
 
         # Set the action_result status to error, the handler function will most probably return as is
-        return RetVal3(action_result.set_status(phantom.APP_ERROR, error_message), response_data, response)
+        return RetVal3(
+            action_result.set_status(phantom.APP_ERROR, error_message), response_data, response
+        )
 
     def _test_asset_connectivity(self, param):
         """This function tests the connectivity of an asset with given credentials.
@@ -661,19 +780,23 @@ class BmcremedyConnector(BaseConnector):
         try:
             fields_param = json.loads(fields_param)
             if isinstance(fields_param, list):
-                return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_FIELDS_PARAM_ERROR_MESSAGE)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.BMCREMEDY_FIELDS_PARAM_ERROR_MESSAGE
+                )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.error_print(consts.BMCREMEDY_JSON_LOADS_ERROR.format(error_message))
-            return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_JSON_LOADS_ERROR.format(error_message))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.BMCREMEDY_JSON_LOADS_ERROR.format(error_message)
+            )
 
         attachment_list = param.get(consts.BMCREMEDY_JSON_VAULT_ID, "")
 
         if attachment_list:
             # Segregating attachment related fields from 'fields_param', and creating a dictionary that will contain
             # attachment related information
-            vault_details_status, add_attachment_details_param, attachment_data = self._provide_attachment_details(
-                attachment_list, action_result
+            vault_details_status, add_attachment_details_param, attachment_data = (
+                self._provide_attachment_details(attachment_list, action_result)
             )
 
             # Something went wrong while executing request
@@ -689,7 +812,9 @@ class BmcremedyConnector(BaseConnector):
         # fields_param, so that fields_param can be used for creating incident.
         for add_attachment_param in consts.ADD_ATTACHMENT_PARAMS_LIST:
             if add_attachment_param in fields_param:
-                add_attachment_details_param[add_attachment_param] = fields_param[add_attachment_param]
+                add_attachment_details_param[add_attachment_param] = fields_param[
+                    add_attachment_param
+                ]
                 fields_param.pop(add_attachment_param)
 
         # Adding all parameters in 'fields' parameter from corresponding optional parameters, only if not available
@@ -702,7 +827,9 @@ class BmcremedyConnector(BaseConnector):
         data = json.dumps({"values": fields_param})
 
         # Create incident using given input parameters
-        response_status, response_data = self._make_rest_call_abstract(consts.BMCREMEDY_CREATE_TICKET, action_result, data=data, method="post")
+        response_status, response_data = self._make_rest_call_abstract(
+            consts.BMCREMEDY_CREATE_TICKET, action_result, data=data, method="post"
+        )
 
         # Something went wrong while executing request
         if phantom.is_fail(response_status):
@@ -712,26 +839,39 @@ class BmcremedyConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_LOCATION_NOT_FOUND)
 
         # Fetch url to get details of newly created incident
-        get_incident_data = re.findall("(?:/api).*", response_data.get("headers", {}).get("Location"))[0]
+        get_incident_data = re.findall(
+            "(?:/api).*", response_data.get("headers", {}).get("Location")
+        )[0]
 
         # Get details of newly created incident
-        response_status, incident_response_data = self._make_rest_call_abstract(get_incident_data, action_result, method="get")
+        response_status, incident_response_data = self._make_rest_call_abstract(
+            get_incident_data, action_result, method="get"
+        )
 
         if phantom.is_fail(response_status):
             return action_result.get_status()
 
         try:
             if not incident_response_data.get("values", {}).get("Incident Number"):
-                return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_INCIDENT_NUMBER_NOT_FOUND)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.BMCREMEDY_INCIDENT_NUMBER_NOT_FOUND
+                )
 
-            summary_data["incident_id"] = incident_response_data.get("values", {})["Incident Number"]
+            summary_data["incident_id"] = incident_response_data.get("values", {})[
+                "Incident Number"
+            ]
 
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.error_print(f"Error while summarizing data: {error_message}")
-            return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_SUMMARY_ERROR.format(action_name="create_ticket"))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.BMCREMEDY_SUMMARY_ERROR.format(action_name="create_ticket"),
+            )
 
-        add_attachment_details_param["Incident Number"] = incident_response_data["values"]["Incident Number"]
+        add_attachment_details_param["Incident Number"] = incident_response_data["values"][
+            "Incident Number"
+        ]
 
         # Adding attachment to newly created incident
         if attachment_list:
@@ -741,7 +881,9 @@ class BmcremedyConnector(BaseConnector):
 
         # Invoking attachment API if relevant fields are present
         if len(add_attachment_details_param.keys()) > 1:
-            add_attachment_status, add_attachment_response_data = self._add_attachment(attachment_data, action_result)
+            add_attachment_status, add_attachment_response_data = self._add_attachment(
+                attachment_data, action_result
+            )
 
             if phantom.is_fail(add_attachment_status):
                 return action_result.get_status()
@@ -767,21 +909,27 @@ class BmcremedyConnector(BaseConnector):
         try:
             fields_param = json.loads(param.get(consts.BMCREMEDY_JSON_FIELDS, "{}"))
             if isinstance(fields_param, list):
-                return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_FIELDS_PARAM_ERROR_MESSAGE)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.BMCREMEDY_FIELDS_PARAM_ERROR_MESSAGE
+                )
         except Exception as e:
             message = self._get_error_message_from_exception(e)
             self.error_print(consts.BMCREMEDY_JSON_LOADS_ERROR.format(message))
-            return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_JSON_LOADS_ERROR.format(e))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.BMCREMEDY_JSON_LOADS_ERROR.format(e)
+            )
 
-        incident_number = fields_param.get("Incident Number", param[consts.BMCREMEDY_INCIDENT_NUMBER])
+        incident_number = fields_param.get(
+            "Incident Number", param[consts.BMCREMEDY_INCIDENT_NUMBER]
+        )
 
         attachment_list = param.get(consts.BMCREMEDY_JSON_VAULT_ID, "")
 
         if attachment_list:
             # Segregating attachment related fields from 'fields_param', and creating a dictionary that will contain
             # attachment related information
-            vault_details_status, add_attachment_details_param, attachment_data = self._provide_attachment_details(
-                attachment_list, action_result
+            vault_details_status, add_attachment_details_param, attachment_data = (
+                self._provide_attachment_details(attachment_list, action_result)
             )
 
             # Something went wrong while executing request
@@ -799,21 +947,27 @@ class BmcremedyConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_URL_NOT_FOUND)
 
         if not update_link:
-            return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_INCIDENT_NUMBER_NOT_FOUND)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.BMCREMEDY_INCIDENT_NUMBER_NOT_FOUND
+            )
 
         # Getting parameters that are related to adding attachment
         # fields_param may contain extra information apart from details of adding attachment. So getting information
         # about attachments and removing corresponding details from fields_param
         for add_attachment_param in consts.ADD_ATTACHMENT_PARAMS_LIST:
             if add_attachment_param in fields_param:
-                add_attachment_details_param[add_attachment_param] = fields_param[add_attachment_param]
+                add_attachment_details_param[add_attachment_param] = fields_param[
+                    add_attachment_param
+                ]
                 fields_param.pop(add_attachment_param)
 
         if fields_param:
             data = json.dumps({"values": fields_param})
 
             # Updating incident based on field parameters given by user
-            response_status, response_data = self._make_rest_call_abstract(update_link, action_result, data=data, method="put")
+            response_status, response_data = self._make_rest_call_abstract(
+                update_link, action_result, data=data, method="put"
+            )
 
             if phantom.is_fail(response_status):
                 return action_result.get_status()
@@ -828,12 +982,16 @@ class BmcremedyConnector(BaseConnector):
 
         # Invoking attachment API if relevant fields are present
         if len(add_attachment_details_param.keys()) > 1:
-            add_attachment_status, add_attachment_response_data = self._add_attachment(attachment_data, action_result)
+            add_attachment_status, add_attachment_response_data = self._add_attachment(
+                attachment_data, action_result
+            )
 
             if phantom.is_fail(add_attachment_status):
                 return action_result.get_status()
 
-        return action_result.set_status(phantom.APP_SUCCESS, consts.BMCREMEDY_UPDATE_SUCCESSFUL_MESSAGE)
+        return action_result.set_status(
+            phantom.APP_SUCCESS, consts.BMCREMEDY_UPDATE_SUCCESSFUL_MESSAGE
+        )
 
     def _get_ticket(self, param):
         """Get information for the incident ID provided.
@@ -864,7 +1022,9 @@ class BmcremedyConnector(BaseConnector):
 
         if phantom.is_fail(response_status):
             self.debug_print(consts.BMCREMEDY_GET_COMMENT_ERROR.format(id=incident_id))
-            return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_GET_COMMENT_ERROR.format(id=incident_id))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.BMCREMEDY_GET_COMMENT_ERROR.format(id=incident_id)
+            )
 
         # Adding comments of incident in ticket_details
         ticket_details.update({"work_details": ticket_comment_details})
@@ -888,22 +1048,32 @@ class BmcremedyConnector(BaseConnector):
         items_list = list()
 
         params["offset"] = offset
-        result_limit = min(max_results, consts.BMCREMEDY_MAX_RESULTS) if max_results else consts.BMCREMEDY_MAX_RESULTS
+        result_limit = (
+            min(max_results, consts.BMCREMEDY_MAX_RESULTS)
+            if max_results
+            else consts.BMCREMEDY_MAX_RESULTS
+        )
 
         while True:
             remaining = result_limit - len(items_list)
             requested_items = min(consts.BMCREMEDY_DEFAULT_PAGE_LIMIT, remaining)
             params["limit"] = requested_items
-            ret_val, items = self._make_rest_call_abstract(endpoint, action_result, params=params, method="get")
+            ret_val, items = self._make_rest_call_abstract(
+                endpoint, action_result, params=params, method="get"
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
 
             page_items = items.get(key)
             if not isinstance(page_items, list):
-                return action_result.set_status(phantom.APP_ERROR, "Ticket pagination returned an invalid result page"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Ticket pagination returned an invalid result page"
+                ), None
             if len(page_items) > requested_items:
-                return action_result.set_status(phantom.APP_ERROR, "Ticket pagination returned more items than requested"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Ticket pagination returned more items than requested"
+                ), None
             items_list.extend(page_items)
 
             # Max results fetched. Hence, exit the paginator.
@@ -954,7 +1124,9 @@ class BmcremedyConnector(BaseConnector):
         action_params["offset"] = offset
 
         # make rest call
-        response_status, response_data = self._paginator(action_result, action_params, consts.BMCREMEDY_LIST_TICKETS, "entries", offset, limit)
+        response_status, response_data = self._paginator(
+            action_result, action_params, consts.BMCREMEDY_LIST_TICKETS, "entries", offset, limit
+        )
 
         # Something went wrong while executing request
         if phantom.is_fail(response_status):
@@ -990,7 +1162,13 @@ class BmcremedyConnector(BaseConnector):
         if param.get("status_reason"):
             fields_param["Status_Reason"] = param.get("status_reason")
 
-        optional_parameter_list = ["assigned_support_company", "assigned_support_organization", "assigned_group", "assignee", "resolution"]
+        optional_parameter_list = [
+            "assigned_support_company",
+            "assigned_support_organization",
+            "assigned_group",
+            "assignee",
+            "resolution",
+        ]
 
         for parameter in optional_parameter_list:
             field_name = parameter.replace("_", " ").title()
@@ -1008,9 +1186,13 @@ class BmcremedyConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_URL_NOT_FOUND)
 
         if not url:
-            return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_INCIDENT_NUMBER_NOT_FOUND)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.BMCREMEDY_INCIDENT_NUMBER_NOT_FOUND
+            )
 
-        response_status, response_data = self._make_rest_call_abstract(str(url), action_result, data=json.dumps(fields_param), method="put")
+        response_status, response_data = self._make_rest_call_abstract(
+            str(url), action_result, data=json.dumps(fields_param), method="put"
+        )
 
         if phantom.is_fail(response_status):
             return action_result.get_status()
@@ -1039,7 +1221,12 @@ class BmcremedyConnector(BaseConnector):
         }
 
         # Adding mandatory parameters
-        add_attachment_details_param.update({"Incident Number": incident_number, "Work Log Type": param[consts.BMCREMEDY_COMMENT_ACTIVITY_TYPE]})
+        add_attachment_details_param.update(
+            {
+                "Incident Number": incident_number,
+                "Work Log Type": param[consts.BMCREMEDY_COMMENT_ACTIVITY_TYPE],
+            }
+        )
 
         # Getting update link for incident
         return_status, url = self._get_url(action_result, incident_number)
@@ -1049,7 +1236,9 @@ class BmcremedyConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_URL_NOT_FOUND)
 
         if not url:
-            return action_result.set_status(phantom.APP_ERROR, consts.BMCREMEDY_INCIDENT_NUMBER_NOT_FOUND)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.BMCREMEDY_INCIDENT_NUMBER_NOT_FOUND
+            )
 
         # Adding optional parameters in 'fields'
         for key_param, api_key in optional_parameters.items():
@@ -1058,7 +1247,9 @@ class BmcremedyConnector(BaseConnector):
 
         attachment_data["values"] = add_attachment_details_param
 
-        add_attachment_status, add_attachment_response_data = self._add_attachment(attachment_data, action_result)
+        add_attachment_status, add_attachment_response_data = self._add_attachment(
+            attachment_data, action_result
+        )
 
         if phantom.is_fail(add_attachment_status):
             return action_result.get_status()
