@@ -1029,7 +1029,7 @@ class BmcremedyConnector(BaseConnector):
         # Adding comments of incident in ticket_details
         ticket_details.update({"work_details": ticket_comment_details})
         action_result.add_data(_redact_sensitive_fields(ticket_details))
-        summary_data["ticket_availability"] = True if ticket_details.get("entries") else False
+        summary_data["ticket_availability"] = bool(ticket_details.get("entries"))
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
