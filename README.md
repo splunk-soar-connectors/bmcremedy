@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.1.6 <br>
 Product Vendor: BMC Software <br>
 Product Name: BMC Remedy <br>
-Minimum Product Version: 5.3.5
+Minimum Product Version: 7.0.0
 
 This app supports ticket management functions on incidents in BMC Remedy
 
