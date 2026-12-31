@@ -1,7 +1,7 @@
 # BMC Remedy
 
 Publisher: Splunk <br>
-Connector Version: 2.1.6 <br>
+Connector Version: 2.1.7 <br>
 Product Vendor: BMC Software <br>
 Product Name: BMC Remedy <br>
 Minimum Product Version: 7.0.0
