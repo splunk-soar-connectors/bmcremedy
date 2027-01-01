@@ -1,4 +1,4 @@
-# File: bmcremedy_connector.py
+# This source file is bmcremedy_connector.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #
