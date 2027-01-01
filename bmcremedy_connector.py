@@ -164,7 +164,7 @@ class BmcremedyConnector(BaseConnector):
         # will need to parse the messages
         try:
             x_ar_messages = json.loads(x_ar_messages)
-        except:
+        except BaseException:
             return action_result.set_status(phantom.APP_ERROR, "Unable to process X-AR-Messages")
 
         for curr_msg_dict in x_ar_messages:
@@ -225,7 +225,7 @@ class BmcremedyConnector(BaseConnector):
                     ), None
 
                 parameter = int(parameter)
-            except:
+            except BaseException:
                 return action_result.set_status(
                     phantom.APP_ERROR, consts.BMCREMEDY_VALID_INT_MESSAGE.format(param=key)
                 ), None
@@ -255,7 +255,7 @@ class BmcremedyConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         if not error_text:
@@ -682,7 +682,7 @@ class BmcremedyConnector(BaseConnector):
                     if custom_error_message:
                         message_appended_text = f"{custom_error_message}{message_appended_text}"
                     response_message = f"Message Text: {message_text}. Message Appended Text: {message_appended_text}"
-                except:
+                except BaseException:
                     response_message = consts.BMCREMEDY_ERROR_JSON_PARSE.format(
                         raw_text=response.text
                     )
@@ -703,7 +703,7 @@ class BmcremedyConnector(BaseConnector):
                 response_data = response.json()
             else:
                 response_data = {"content": response.content, "headers": response.headers}
-        except:
+        except BaseException:
             # response.text is guaranteed to be NON None, it will be empty, but not None
             msg_string = consts.BMCREMEDY_ERROR_JSON_PARSE.format(raw_text=response.text)
             self.debug_print(msg_string)
